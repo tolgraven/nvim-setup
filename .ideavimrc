@@ -1,0 +1,182 @@
+let mapleader=" "
+let maplocalleader=","
+
+" IdeaVim plugins that mirror enabled Vim plugins
+set surround
+set commentary
+set multiple-cursors
+set highlightedyank
+set exchange
+
+" Core options (from enabled init.vim settings)
+set number
+set showmatch
+set matchtime=3
+set ignorecase
+set smartcase
+set incsearch
+set nowrap
+set linebreak
+set scrolloff=3
+set sidescrolloff=2
+set sidescroll=1
+set splitbelow
+set splitright
+set nostartofline
+set virtualedit=block,onemore
+set timeoutlen=320
+set ttimeoutlen=10
+
+" Navigation and editing
+noremap <expr> j v:count ? 'j' : 'gj'
+noremap <expr> k v:count ? 'k' : 'gk'
+nmap <C-J> <CR>
+imap <C-J> <CR>
+cmap <C-J> <CR>
+nnoremap <BS> $
+inoremap jk <Esc>
+noremap <Leader>u :redo<CR>
+
+nnoremap Y y$
+nnoremap R gR
+nnoremap x "_x
+vnoremap x "_x
+xnoremap <expr>p 'pgv"'.v:register.'y'
+noremap åp p`[
+noremap ÅP P`[j
+vnoremap <C-c> "*y
+nnoremap <Leader>p "*p
+nnoremap <Leader>J :m-2<Bar>j<CR>
+nnoremap <silent><Leader>dt d/\S<CR>:nohlsearch<CR>
+nnoremap <silent><Leader>ds d/\s<CR>:nohlsearch<CR>
+nnoremap gV `[v`]
+noremap cp yap<S-}>p
+
+nnoremap <Leader>a a<Space><Esc>
+nnoremap <Leader>i i<Space><Esc>
+nnoremap <Leader>A a<Space><Esc>h
+nnoremap <Leader>I i<Space><Esc>l
+nnoremap <Leader><Tab> i<Tab><Esc>l
+nmap <silent> <M-i> "=nr2char(getchar())<CR>P
+nnoremap <silent><Esc> :nohlsearch<CR>
+
+" Swedish keyboard helpers
+nmap å /
+nmap Ö {
+nmap Ä }
+
+" Structural motions and helpers
+nnoremap <C-G> <C-]>
+nnoremap <Up> {
+nnoremap <Down> }
+nnoremap <S-Left> [{
+nnoremap <S-Right> ]}
+map <Leader>5 %
+nnoremap dl d%
+
+" Buffer/window helpers
+nnoremap <Leader>cd :cd %:p:h<CR>:pwd<CR>
+nnoremap <Leader>lcd :lcd %:p:h<CR>:pwd<CR>
+nnoremap <Leader>tcd :tcd %:p:h<CR>:pwd<CR>
+nnoremap <Leader>ls :ls<CR>
+nnoremap <Leader>sw :set wrap!<CR>
+nnoremap <Leader><Leader>sw :windo set wrap!<CR>
+
+" Surround shortcuts (mirrors your leader-y mappings)
+nmap <Leader>y ysiw
+nmap <Leader>yl ys$}a<CR><C-c>$i<CR><Esc>k>>$ 
+nmap <Leader>y2 ysiw"
+nmap <Leader>y5 ys%)
+nmap <Leader>y7 ysiW]
+nmap <Leader>y8 ysiW)
+nmap <Leader>y9 ysiW}
+vmap <Leader>1 S<Bar>
+vmap <Leader>2 S"
+vmap <Leader>7 S]
+vmap <Leader>8 S)
+vmap <Leader>9 S}
+
+" IDE action equivalents for fuzzy finding / panes
+nnoremap <Leader>n :action ActivateProjectToolWindow<CR>
+nnoremap <Leader>N :action ActivateProjectToolWindow<CR>
+nnoremap <Leader>st :action RecentFiles<CR>
+nnoremap <Leader>b :action RecentFiles<CR>
+nnoremap <Leader>f :action Find<CR>
+nnoremap <Leader>ag :action FindInPath<CR>
+nnoremap <Leader>' :action FindInPath<CR>
+nnoremap <silent><C-p> :action GotoFile<CR>
+nnoremap <Leader>tb :action FileStructurePopup<CR>
+
+" Clojure / sexp mappings (best-effort approximations without vim-sexp)
+" Keys mirror g:sexp_mappings from init.vim.
+augroup ideavim_clojure_sexp
+  autocmd!
+  " Movement
+  autocmd FileType clojure nnoremap <buffer> ( [(
+  autocmd FileType clojure nnoremap <buffer> ) ])
+  autocmd FileType clojure nnoremap <buffer> ,mk b
+  autocmd FileType clojure nnoremap <buffer> ,mj w
+  autocmd FileType clojure nnoremap <buffer> ,mh ge
+  autocmd FileType clojure nnoremap <buffer> ,ml e
+  autocmd FileType clojure nnoremap <buffer> ,mp [[
+  autocmd FileType clojure nnoremap <buffer> ,mn ]]
+  autocmd FileType clojure nnoremap <buffer> ,fd [(
+  autocmd FileType clojure nnoremap <buffer> ,fs ])
+  autocmd FileType clojure nnoremap <buffer> ,fa [)
+  autocmd FileType clojure nnoremap <buffer> ,ff ])
+  autocmd FileType clojure nnoremap <buffer> ,fk b
+  autocmd FileType clojure nnoremap <buffer> ,fj w
+  autocmd FileType clojure nnoremap <buffer> ,fh ge
+  autocmd FileType clojure nnoremap <buffer> ,fl e
+
+  " Select / indent
+  autocmd FileType clojure nnoremap <buffer> ,sk viw
+  autocmd FileType clojure nnoremap <buffer> ,sj viw
+  autocmd FileType clojure nnoremap <buffer> ++ ==
+  autocmd FileType clojure nnoremap <buffer> +0 gg=G
+
+  " Wrap list / element
+  autocmd FileType clojure nnoremap <buffer> ,8 ysiw(
+  autocmd FileType clojure nnoremap <buffer> ,( ysiw)
+  autocmd FileType clojure nnoremap <buffer> ,7 ysiw[
+  autocmd FileType clojure nnoremap <buffer> ,/ ysiw]
+  autocmd FileType clojure nnoremap <buffer> ,9 ysiw{
+  autocmd FileType clojure nnoremap <buffer> ,) ysiw}
+  autocmd FileType clojure nnoremap <buffer> ,,8 ysiW(
+  autocmd FileType clojure nnoremap <buffer> ,,( ysiW)
+  autocmd FileType clojure nnoremap <buffer> ,,7 ysiW[
+  autocmd FileType clojure nnoremap <buffer> ,,/ ysiW]
+  autocmd FileType clojure nnoremap <buffer> ,,9 ysiW{
+  autocmd FileType clojure nnoremap <buffer> ,,) ysiW}
+
+  " Insert / splice / raise / swap
+  autocmd FileType clojure nnoremap <buffer> ,i I
+  autocmd FileType clojure nnoremap <buffer> ,a A
+  autocmd FileType clojure nnoremap <buffer> ,2 ds(
+  autocmd FileType clojure nnoremap <buffer> ,+ gqap
+  autocmd FileType clojure nnoremap <buffer> ,o va(
+  autocmd FileType clojure nnoremap <buffer> ,O vi(
+  autocmd FileType clojure nnoremap <buffer> ,k gk
+  autocmd FileType clojure nnoremap <buffer> ,j gj
+  autocmd FileType clojure nnoremap <buffer> ,h gE
+  autocmd FileType clojure nnoremap <buffer> ,l ge
+
+  " Emit / capture (best-effort)
+  autocmd FileType clojure nnoremap <buffer> ,,j g>
+  autocmd FileType clojure nnoremap <buffer> ,,k g<
+  autocmd FileType clojure nnoremap <buffer> ,,h gE
+  autocmd FileType clojure nnoremap <buffer> ,,l ge
+augroup END
+
+" Conjure mapping equivalent (Clojure)
+autocmd FileType clojure nnoremap <buffer> <Leader>cc :action Run<CR>
+
+" Conjure-style eval mappings (Clojure, Cursive actions)
+autocmd FileType clojure nnoremap <buffer> ,ee :action :cursive.repl.actions/run-top-sexp<CR>
+autocmd FileType clojure nnoremap <buffer> ,er :action :cursive.repl.actions/run-top-sexp<CR>
+autocmd FileType clojure nnoremap <buffer> ,ew :action :cursive.repl.actions/execute<CR>
+autocmd FileType clojure nnoremap <buffer> ,ep :action :cursive.repl.actions/run-last-sexp<CR>
+autocmd FileType clojure nnoremap <buffer> ,ef :action :cursive.repl.actions/load-file<CR>
+autocmd FileType clojure nnoremap <buffer> ,eb :action :cursive.repl.actions/sync-files<CR>
+autocmd FileType clojure vnoremap <buffer> ,E :action :cursive.repl.actions/run-top-sexp<CR>
+autocmd FileType clojure nnoremap <buffer> ,ei :action :cursive.repl.actions/interrupt<CR>
