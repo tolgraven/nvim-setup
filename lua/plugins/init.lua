@@ -1,4 +1,7 @@
 return {
+  	{
+      'nvim-mini/mini.nvim', version = '*'
+    },
     {
         "folke/trouble.nvim" 
     },
@@ -10,6 +13,7 @@ return {
                 -- See the configuration section for more details
                 -- Load luvit types when the `vim.uv` word is found
                 { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+                "lazy.nvim", "~/.config/nvim/lua"
             },
         },
     },
@@ -73,20 +77,22 @@ return {
                 info = "DiagnosticFloatingInfo",
                 hint = "DiagnosticFloatingHint",
             },
-            -- format = function(diagnostic)
-            --     return diagnostic.message .. " ◀︎"
-            -- end,
-            gap_size = 2,
+            format = function(diag)
+                 return require('plugins.diagflow').Diagflow_format(diag)
+                 -- print(vim.inspect(diag))
+                 -- return " " .. diag.message .. " "
+            end,
+            gap_size = 1,
             scope = 'line', -- 'cursor', 'line' this changes the scope, so instead of showing errors under the cursor, it shows errors on the entire line.
             padding_top = 0,
             padding_right = 0,
             text_align = 'right', -- 'left', 'right'
             placement = 'top', -- 'top', 'inline'
-            inline_padding_left = 1, -- the padding left when the placement is inline
+            inline_padding_left = 4, -- the padding left when the placement is inline
             update_event = { 'DiagnosticChanged', 'BufReadPost' }, -- the event that updates the diagnostics cache
             -- toggle_event = { 'InsertEnter' }, -- if InsertEnter, can toggle the diagnostics on inserts
             toggle_event = { }, -- if InsertEnter, can toggle the diagnostics on inserts
-            show_sign = true, -- set to true if you want to render the diagnostic sign before the diagnostic message. also seems to break if false?
+            show_sign = false, -- set to true if you want to render the diagnostic sign before the diagnostic message. also seems to break if false?
             render_event = { 'DiagnosticChanged', 'CursorMoved' },
             show_borders = false,
         }
@@ -521,6 +527,14 @@ opts = {
     {
       dir = "/Users/tol/CODE/VIM/LISTA/metabuffer/metabuffer",
       name = "metabuffer",
+      dev = true,
+      opts = {
+        ui = {
+          animation = {
+            time_scale = 0.1,
+            backend = "mini"
+        }},
+      },
       cmd = { "Meta", "MetaResume", "MetaReload", "MetaCursorWord", "MetaResumeCursorWord", "MetaSync", "MetaPush" },
     },
 }

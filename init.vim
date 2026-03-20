@@ -4,12 +4,6 @@ scriptencoding utf-8
 let mapleader								="\<Space>"	"	MUST BE SET BEFORE ANY LEADER MAPPINGS ARE DEFINED
 let maplocalleader					=',' 				" tho I pretty much just hardcode to , for 
 
-lua << EOF
--- vim.lsp.set_log_level('debug')
-require("config.config")
---require("config.lazy")
-EOF
-
 "{{{ 				PLUGIN LOAD
 if !exists('g:vscode')
 filetype off
@@ -50,7 +44,7 @@ Plug 'vim-airline/vim-airline' "| Plug 'vim-airline/vim-airline-themes'
 Plug 'mhinz/vim-startify'  									"nice lil start page/session manager
 " Plug 'tpope/vim-obsession' | Plug 'dhruvasagar/vim-prosession' "obsession-based manager of joint session manitee to the chair(s) of people's mutual amateur persistance(leninist-revolutionary) pro forma and Bono
 Plug 'mbbill/undotree' ", {'on': 'UndotreeToggle'}
-Plug 'majutsushi/tagbar' ", {'on': 'TagbarToggle'}    eh...
+" Plug 'majutsushi/tagbar' ", {'on': 'TagbarToggle'}    eh...
 Plug 'preservim/nerdtree'      " Plug 'Xuyuanp/nerdtree-git-plugin'	 on-again off-again slowdown issues ugh
 Plug 'Xuyuanp/nerdtree-git-plugin'
 
@@ -147,7 +141,7 @@ Plug 'guns/vim-clojure-static' 					                    "clojure hl, format, etc
 " Plug 'clojure-vim/clj-refactor.nvim',	{'for': 'clojure'}		"refactor-nrepl frontend
 Plug 'tpope/vim-classpath', 			{'for':['clojure', 'java']}
 Plug 'tpope/vim-salve', 	        {'for': 'clojure'}	"auto clojure/java classpath. could be this fucking me?
-Plug 'guns/vim-sexp', {'for': 'clojure'} "| Plug 'tpope/vim-sexp-mappings-for-regular-people', {'for': 'clojure'}
+Plug 'guns/vim-sexp', {'for': ['clojure', 'fennel']} "| Plug 'tpope/vim-sexp-mappings-for-regular-people', {'for': 'clojure'}
 " Plug 'kotarak/vimpire', {'for': 'clojure'}    "prepl-based ide functionality. maybe worth using one day...
 " Plug 'junegunn/rainbow_parentheses.vim' ", {'on': 'RainbowParentheses'} "active fork of kien/rainbow_parentheses.vim
 Plug 'bfontaine/zprint.vim',      {'for': 'clojure'}
@@ -451,13 +445,13 @@ let &colorcolumn=g:colorcolumn_orig "fade bg slightly past not 80 but 100 cols b
 
 "}}}
 set ttimeout 		ttimeoutlen	=10					"timeout for keycode sequence. had at 50 earlier, why?
-set timeoutlen           		=320 				"timeout for mapped sequences
-set updatetime							=100 				"time idle before bg shit runs, CursorHold etc
+set timeoutlen           		=370 				"timeout for mapped sequences
+set updatetime							=50 				"time idle before bg shit runs, CursorHold etc
 set redrawtime							=4000				"default 2000. abort hlsearch, inccommand, :match highlighting if takes more than a sec.
-" set lazyredraw 													"less crazy glitchy spasms but overall even slower?
+set lazyredraw 													"less crazy glitchy spasms but overall even slower?
 set maxmempattern           =10000      "up from 1000(kb) for big jsons...
 set shiftround
-set tabstop=2 shiftwidth=4
+set tabstop=2 shiftwidth=2
 set expandtab smarttab									"converts tabs to spaces/inser spaces instead of tatebs at SOL
 set textwidth 							=0 					"0 is default so dunno why the fuck mine gets set to 78
 
@@ -492,8 +486,8 @@ set fileformats 					=unix,dos,mac "default is mac first, so sort
 set hidden 															"
 " set verbosefile 		=~/.vim/verbosefile "send messages to a file to tail, but what we ought to to instead us per-session so can keep several running at once...
 
-set synmaxcol								=10000				"default 3000, stop syntax highlighting after x cols... should prob toggle it based on linewrap?
-set conceallevel=2 concealcursor=nv		"for neosnippet, according to readme? hmm shouldn't it be switching that on and off automatically like?
+set synmaxcol								=15000				"default 3000, stop syntax highlighting after x cols... should prob toggle it based on linewrap?
+set conceallevel=2 concealcursor=nv		  "for neosnippet, according to readme? hmm shouldn't it be switching that on and off automatically like?
 set signcolumn              =auto:1-4   "expand signcolumn when got multiple...
 set splitbelow													" splits for help etc go below XXX how enable this for everything except preview window? because preview becomes useless when covered by pumenu...
 set splitright													"and to the right... meaning 'back... and to the left' has finally lost its staying power. I blame bee movie
@@ -501,20 +495,18 @@ set switchbuf 							=usetab 		"open prev/next buffer in split if not already vi
 set scrolloff=3 sidescrolloff=2 				"autoscrolls before hits end. XXX set smaller bufferlocal vals for preview, quickfix...
 set sidescroll 							=1 					"dont jump a zillion columns when scrolling sideways. vim default 0 is bizarre, jumping entire screen. nvim default 1... had at 8, also sorta crap
 set winminwidth 						=0 					"fully minimize to side
-set winheight 						  =5 					"fully minimize windows 			=3 "so still see some when maximizing
-set winminheight 						=5 					"fully minimize windows 			=3 "so still see some when maximizing
-set previewheight 					=18 				"regular height of preview window unless otherwise specified
+set winheight 						  =7 					"fully minimize windows 			=3 "so still see some when maximizing
+set winminheight 						=4 					"fully minimize windows 			=3 "so still see some when maximizing
+set previewheight 					=25 				"regular height of preview window unless otherwise specified
 " set noequalalways 						 					"dont fuckpending with window sizes when I open and close others. better this way, then can just equalize w <C-w>= if needed
 set equalalways 	  					 					"dont fuckpending with window sizes when I open and close others. better this way, then can just equalize w <C-w>= if needed
 set eadirection 						=ver 	      "ver or hor, default 'both'. tells when equalalways should apply
-set cmdwinheight						=15         "default 7
+set cmdwinheight						=20         "default 7
 set rtp                     +=/opt/homebrew/opt/fzf
-if executable('gg') " Use ag over grep
-  set grepprg=gg\ --nogroup\ --nocolor
-  " set grepprg='ag --vimgrep'
+if executable('rg') " Use rg over grep
+  set grepprg=rg\ --vimgrp
 endif
-" let mapleader								="\<Space>"	"	MUST BE SET BEFORE ANY LEADER MAPPINGS ARE DEFINED
-" let maplocalleader					=',' 				" tho I pretty much just hardcode to , for 
+
 
 "{{{2 				 COMPLETELY WILD
 
@@ -880,7 +872,7 @@ let g:airline_exclude_preview                     =1			"(dont) let preview windo
 let g:airline_inactive_collapse										=0
 let g:airline_highlighting_cache                  =1
 let g:airline_focuslost_inactive                  =1      "slows down a bit but haha hardly as much as DimInactive...
-" let g:airline_extensions                          =['tabline']     "test disable extensions for performance
+let g:airline_extensions                          =['tabline']     "test disable extensions for performance
 "{{{3          TABLINE EXTENSION
 let g:airline#extensions#tabline#enabled 					=1
 let g:airline#extensions#tabline#left_sep 				=''      "' ' '  
@@ -1295,17 +1287,17 @@ let g:startify_padding_left 							=1
 "}}}
 " its all absolutely fucked in kitty or part of it's not having tight-as char width, but more to it now all garbled jumping around...
 " THIS for kitty strictly. looks like crap tho even there :/
-if $TERM_PROGRAM =~? 'kitty'
-let g:startify_custom_header=[ '     _       __                                  ',
-                              \'  ██    ▕ █\                  ______       ',
-                              \' ▕││██   ▕│██\         __  __                 ',
-                              \' ▕││ ██  ▕│███│|           ██  ██        ',
-                              \' ▕││  ██ ▕│███│▕ │ █ ▕│   █▕│ ██ █          ',
-                              \' ▕││   ██▕│███│▕ │   ▕│   █▕│ ███ ◢◣  ◢   ',
-                              \' ▕││   │██│███│   ▁        ███  ▜█ ██   ',
-                              \'     ││█████|    ‾     ‾     ██              ',
-                              \'      │ ███/                 _____             ',
-                              \'                                                ']
+if $KITTY_PID
+let g:startify_custom_header=[ '   ___      ___                               ',
+                              \'  ██    ▕ █               _______        ',
+                              \' ▕││██   ▕│██  ____  ____               ',
+                              \' ▕││ ██  ▕│███▕ ‾‾     ██ ██      ',
+                              \' ▕││  ██ ▕│███▕▕│█  ▕│ █▕│ ██ █ ▕      ',
+                              \' ▕││   ██▕│███▕▕│█  ▕│ █▕│ ███ ◢ ◣  ◢ ',
+                              \' ▕││   │██│███▕ __      ███  ▜█ ██ ',
+                              \'     ││█████   ‾‾‾   ‾‾‾  ██          ',
+                              \'     ││ ███              _______       ',
+                              \'    ‾‾‾‾   ‾‾‾‾                               ']
 " let g:startify_custom_header=[ '     _       __                       _            ',
 "                               \'  ██    ▕ █\                                ',
 "                               \' ▕││██   ▕│██\         __  __                 ',
@@ -1548,7 +1540,7 @@ let g:gitgutter_sign_modified_removed 	=g:bruvbox_glyph.sign_changed_deleted  "'
 let g:gitgutter_max_signs 							=1750 			"default 500. why do I hit that max when only got like 100 changes tho?
 " but mostly, why does it disable and not just cap? lol
 let g:gitgutter_log                     =0          "massive-ass file goes straight in plugged dir lols
-let g:gitgutter_grep_command            ='ag'
+let g:gitgutter_grep_command            ='rg'
 
 "{{{2 				 MULTIPLE CURSORS
 let g:multi_cursor_insert_maps 					={',':1} 		"leader shit in insert mode
@@ -1757,9 +1749,10 @@ endfunction
 augroup SyntaxAutocmds | autocmd!
 autocmd FileType 	java 					    setlocal omnifunc=javacomplete#Complete
 autocmd FileType  java              setlocal makeprg=javac\ % errorformat=%A%f:%l:\ %m,%-Z%p^,%-C%.%#
-autocmd FileType 	lisp,clojure,cpp 	RainbowParentheses
+autocmd FileType 	lisp,clojure,cpp,fennel 	RainbowParentheses
 autocmd Syntax 	  clojure,cpp 	    RainbowParentheses
-autocmd Syntax 	  clojure,cpp       silent call SetupRainbowParensHighlights() "works if no orig cmd like above?
+autocmd Syntax 	  clojure,cpp,fennel silent call SetupRainbowParensHighlights() "works if no orig cmd like above?
+" autocmd Syntax    *                 silent lua vim.treesitter.start()
 " autocmd Syntax 	   *                silent call SetupRainbowParensHighlights() "works if no orig cmd like above?
 " autocmd BufReadPost project.clj,profiles.clj    ALEDisableBuffer
 " autocmd FileType clojure,cpp       	let w:matchhash		=matchadd('vimrcHashSep', '#')
@@ -3165,8 +3158,6 @@ cnoremap hg 					helpgrep
 nnoremap <Leader>vg  	V`]| 									"Select pasted text/to last jump
 nnoremap <Leader>a'   :Rg <C-r><C-w>|       "search
 
-nnoremap <silent> <LocalLeader>me :MetaReload<CR>
-
 function! FindReplace(bang, search, replace) " Search for current word and replace with given text for files in arglist.
   let flag = 'ge'
   if !a:bang | let flag .= 'c' | endif
@@ -3611,6 +3602,7 @@ xnoremap <silent> <M-E> :Execute<Bar>execute 'normal! ' . v:count1<CR>gv
 " add G in front of random not-so-often things so dont boff up escapetime stuff?
 nnoremap <Leader>gpi 			:PlugUpgrade<BAR>PlugClean!<BAR>sleep<BAR>PlugInstall<BAR>sleep<BAR>PlugUpdate<CR>| "vim-plug install+update+upgrade
 nnoremap <Leader>GPI 			:PlugInstall<CR>
+nnoremap <Leader>LL 			:Lazy update<BAR>Lazy install<CR>
 
 
 vnoremap <silent><M-CR>		    :EasyAlign<CR>|							"enter does nothing useful in visual anyways
@@ -3632,7 +3624,8 @@ nmap <Leader>aj        <Plug>(ale_next_wrap_error)
 nmap <silent><Leader>dv  :DiffviewOpen<CR>
 nmap <silent><Leader>dm  :DiffviewOpen master<CR>
 nmap <silent><Leader>dx  :DiffviewClose<CR>
-nmap <silent><Leader>df  :DiffviewFileHistory<CR>
+nmap <silent><leader>df  :DiffviewFileHistory %<CR>
+nmap <silent><Leader>dF  :DiffviewFileHistory<CR>
 
 
 "{{{2 				TERM & TErm & term >
@@ -3910,10 +3903,13 @@ omap Z	<Plug>Sneak_S|		"
 noremap <silent># 								:Meta<CR>
 " noremap <silent><Leader>3 			  :Meta<CR>
 " noremap ## 							  :MetaResume<CR>|    "gone so single # slightly faster...
-noremap <silent><Leader>#         :MetaResume<CR>
+noremap <silent><Leader>3         :Meta! #file<CR>
+noremap <silent><Leader>#         :Meta!<CR>
 noremap <silent><Leader>*				  :MetaCursorWord<CR>
 " noremap <silent><Leader>* :MetaResumeCursorWord<CR>
 noremap <Leader><Leader><Leader>* 			  :sp<CR>:MetaResumeCursorWord<CR>
+nnoremap <silent> <LocalLeader>me :MetaReload<CR>
+
 " vnoremap <silent><Leader>3 				"vy:Meta <C-R>v <CR>|		"visual from selection, all good. But make a "ListaWithSelection" or ListaVisual <Plug>
 "{{{2 				MULTIPAGE
 function! MultiPage() "TODO: set some register to current line pos
@@ -4043,17 +4039,40 @@ endfunction " was airline wrecking reload. had to refresh it+reload syntax stuf.
 
 "}}}
 
+
+"{{{2 			LUA
 lua << EOF
 
--- vim.opt.list = true
--- vim.opt.listchars:append("space:⋅")
--- vim.opt.listchars:append("eol:↴")
+-- Load lua config and Lazy plugins
+-- vim.lsp.set_log_level('debug')
+require("config")
 
--- require("ibl").setup()
--- require("config.lazy")
-
-
--- Lua
+local animate = require('mini.animate')
+animate.setup({
+    cursor = {
+      enable = true, -- Whether to enable this animation
+      timing = animate.gen_timing.linear({ duration = 100, unit = 'total' }),
+      path = animate.gen_path.line({
+        predicate = function() return true end,
+      }),
+    },
+    scroll = {
+      enable = true, -- Whether to enable this animation
+      timing = animate.gen_timing.linear({ duration = 150, unit = 'total' }),
+    },
+    resize = {
+      enable = true, -- Whether to enable this animation
+      timing = animate.gen_timing.linear({ duration = 170, unit = 'total' }),
+    },
+    open = {
+      enable = true, -- Whether to enable this animation
+      timing = animate.gen_timing.linear({ duration = 170, unit = 'total' }),
+    },
+    close = {
+      enable = true, -- Whether to enable this animation
+      timing = animate.gen_timing.linear({ duration = 170, unit = 'total' }),
+    },
+})
 
   -- Set up nvim-cmp.
 local cmp = require'cmp'
@@ -4166,6 +4185,7 @@ cmp.setup({
      }),
     sources = cmp.config.sources({
         { name = "copilot" },
+        { name = 'lazydev'},
         { name = 'nvim_lsp' },
         { name = 'conjure' },
         { name = 'path' },
@@ -4346,25 +4366,41 @@ vim.lsp.config('luals', {
     -- ".luarc.jsonc" file. Files that share a root directory will reuse
     -- the connection to the same LSP server.
     -- Nested lists indicate equal priority, see |vim.lsp.Config|.
-    root_markers = { { '.luarc.json', '.luarc.jsonc' }, '.git' },
+    root_markers = { { '.luarc.json', '.luarc.jsonc' }, '.git', "lua/" },
 
     -- Specific settings to send to the server. The schema for this is
     -- defined by the server. For example the schema for lua-language-server
     -- can be found here https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json
     settings = {
         Lua = {
+            diagnostics = { globals = { 'vim', 'hs' } },
             runtime = {
                 version = 'LuaJIT',
             },
             workspace = {
-                library = {"/Users/tol/.hammerspoon/Spoons/EmmyLua.spoon/annotations"}
+                library = {"/Users/tol/.hammerspoon/Spoons/EmmyLua.spoon/annotations",
+                          vim.api.nvim_get_runtime_file("", true)},
+                checkThirdParty = false,
             }
         }
     }
 })
 vim.lsp.enable('luals')
-vim.lsp.enable('fennel_ls')
+-- vim.lsp.enable('fennel_ls')
 -- 
+local fennel_ls = (
+    vim.fn.exepath("fennel-ls") ~= ""
+    and vim.fn.exepath("fennel-ls"))
+    or ((vim.fn.system("brew --prefix fennel-ls"):gsub("%s+$", "")) .. "/bin/fennel-ls")
+
+vim.lsp.config("fennel_ls", {
+  cmd = { fennel_ls },
+  capabilities = capabilities,
+  filetypes = { "fennel" },
+  root_markers = { "flsproject.fnl", ".git" },
+})
+vim.lsp.enable("fennel_ls")
+
  -- Bash Language Server
  vim.lsp.config('bashls', {
    capabilities = capabilities,
@@ -4713,3 +4749,5 @@ EOF
 "     call ReloadVimRc()
 "     let g:vimrc_resourced = 1
 " endif
+" 
+" }}}
